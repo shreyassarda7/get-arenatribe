@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join a tribe on ArenaTribe</title>
+<meta name="description" content="An alarm you can't sleep through, with your friends watching who's up.">
+<meta property="og:title" content="Join my tribe on ArenaTribe">
+<meta property="og:description" content="An alarm you can't sleep through, with your friends watching who's up.">
+<meta name="theme-color" content="#0f0f0f">
+<style>
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:#0f0f0f;color:#fff;font:400 17px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{max-width:480px;margin:auto;padding:48px 24px 40px}
+h1{font-size:32px;font-weight:800;line-height:1.15;text-wrap:balance}
+h2{font-size:18px;font-weight:700;margin-top:32px}
+p{color:#b5b5b8;margin-top:8px}
+.code{margin-top:28px;padding:18px;border:1px solid #2c2c2e;border-radius:16px;background:#161618}
+.code b{display:block;color:#ffb300;font-size:36px;font-weight:800;letter-spacing:.12em;line-height:1.2}
+a.go{display:block;margin-top:14px;padding:15px 20px;border-radius:10px;background:#ffb300;color:#0f0f0f;font-weight:700;text-align:center;text-decoration:none}
+a.second{background:none;color:#ffb300;box-shadow:inset 0 0 0 1px #ffb300}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Get up together</h1>
+  <p>ArenaTribe is an alarm that only stops once you're really awake, and your friends see who made it.</p>
+  <div class="code" id="code" hidden>Your invite code <b id="letters"></b></div>
+
+  <h2>1. Install the app</h2>
+  <p>For Android phones. Your phone will ask if you trust this download, because it doesn't come from the Play Store.</p>
+  <a class="go" id="get" href="ArenaTribe.apk">Download for Android (27 MB)</a>
+  <p id="iphone" hidden>There is no iPhone version yet.</p>
+
+  <h2>2. Join the tribe</h2>
+  <p id="how">Open ArenaTribe, log in with Google and enter the code you were given.</p>
+  <a class="go second" id="join" hidden>Open ArenaTribe with my code</a>
+</main>
+<script>
+const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
+if (/^[A-Z0-9]{6}$/.test(code)) {
+  document.getElementById('letters').textContent = code;
+  document.getElementById('code').hidden = document.getElementById('join').hidden = false;
+  document.getElementById('join').href = 'arenatribe://join/' + code;
+  document.getElementById('how').textContent = 'Once it is installed, come back here and tap the button. Or enter the code in the app.';
+}
+if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('iphone').hidden = false;
+</script>
+</body>
+</html>
