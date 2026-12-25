@@ -29,24 +29,41 @@ a:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <p>ArenaTribe is an alarm that only stops once you're really awake, and your friends see who made it.</p>
   <div class="code" id="code" hidden>Your invite code <b id="letters"></b></div>
 
-  <h2>1. Install the app</h2>
+  <section id="joinit" hidden>
+    <h2 id="jointitle">You're invited to a tribe</h2>
+    <p id="joinhow">Already have the app? This puts you straight into the tribe.</p>
+    <a class="go" id="join">Join the tribe</a>
+    <p id="nothing" hidden role="status">Nothing happened? Then ArenaTribe isn't on this phone yet. Install it first, below.</p>
+  </section>
+
+  <h2 id="installtitle">1. Install the app</h2>
   <p>For Android phones. Your phone will ask if you trust this download, because it doesn't come from the Play Store.</p>
-  <a class="go" id="get" href="ArenaTribe.apk">Download for Android (27 MB)</a>
+  <a class="go" id="get" href="ArenaTribe.apk">Download for Android (40 MB)</a>
   <p id="iphone" hidden>There is no iPhone version yet.</p>
 
-  <h2>2. Join the tribe</h2>
-  <p id="how">Open ArenaTribe, log in with Google and enter the code you were given.</p>
-  <a class="go second" id="join" hidden>Open ArenaTribe with my code</a>
+  <h2 id="thentitle">2. Join the tribe</h2>
+  <p id="how">Open ArenaTribe, log in with Google and enter the code you were given. Someone in the tribe then lets you in.</p>
 </main>
 <script>
-const code = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
-if (/^[A-Z0-9]{6}$/.test(code)) {
-  document.getElementById('letters').textContent = code;
-  document.getElementById('code').hidden = document.getElementById('join').hidden = false;
-  document.getElementById('join').href = 'arenatribe://join/' + code;
-  document.getElementById('how').textContent = 'Once it is installed, come back here and tap the button. Or enter the code in the app.';
+const $ = id => document.getElementById(id);
+function show() {
+  // The invite is behind a # so that it stays on this phone. Older messages have ?code=
+  const all = location.search.slice(1) + '&' + location.hash.slice(1), of = new URLSearchParams(all);
+  const key = /^[A-Za-z0-9]{20}$/.test(of.get('k') || '') ? of.get('k') : '', c = (of.get('code') || '').toUpperCase(), code = !key && /^[A-Z0-9]{6}$/.test(c) ? c : '';
+  const invite = key || code;
+  $('joinit').hidden = !invite; $('code').hidden = !code; $('letters').textContent = code; $('get').classList.toggle('second', !!invite);
+  if (!invite) return;
+  $('join').href = 'arenatribe://join/' + invite;
+  $('join').textContent = key ? 'Join the tribe' : 'Ask to join';
+  if (code) $('joinhow').textContent = 'Already have the app? Send your request here. Someone in the tribe then lets you in.';
+  $('installtitle').textContent = "Don't have the app yet?";
+  $('thentitle').textContent = 'After installing';
+  $('how').textContent = 'Open ArenaTribe and log in with Google. Your invite is copied when you tap Download, so the app can fill it in. If it doesn\'t, come back here and tap "' + $('join').textContent + '".';
+  $('get').onclick = () => { navigator.clipboard?.writeText(location.origin + location.pathname + (key ? '#k=' : '#code=') + invite).catch(() => {}); };
+  $('join').onclick = () => { setTimeout(() => { if (!document.hidden) $('nothing').hidden = false; }, 1800); };
 }
-if (/iPhone|iPad/.test(navigator.userAgent)) document.getElementById('iphone').hidden = false;
+show(); addEventListener('hashchange', show);
+if (/iPhone|iPad/.test(navigator.userAgent)) $('iphone').hidden = false;
 </script>
 </body>
 </html>
